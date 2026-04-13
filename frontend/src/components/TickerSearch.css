@@ -1,0 +1,103 @@
+/* ===================================================================
+   TickerSearch — autocomplete dropdown styles.
+   Uses the project design-token system (var(--color-*), etc.)
+   =================================================================== */
+
+.ticker-search {
+  position: relative;
+  width: 220px;
+}
+
+/* Input — matches the original .research-page__ticker-input style */
+.ticker-search__input {
+  width: 100%;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.ticker-search__input:focus {
+  border-color: var(--color-accent);
+}
+
+.ticker-search__input::placeholder {
+  font-weight: 400;
+  font-family: var(--font-sans);
+  text-transform: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* Dropdown */
+.ticker-search__dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  z-index: 200;
+  list-style: none;
+  padding: var(--space-xs) 0;
+}
+
+/* Individual suggestion item */
+.ticker-search__item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.ticker-search__item:hover,
+.ticker-search__item--active {
+  background: var(--color-bg-hover);
+}
+
+.ticker-search__item-ticker {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  color: var(--color-accent);
+  flex-shrink: 0;
+  min-width: 60px;
+}
+
+.ticker-search__item-name {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Highlight match */
+.ticker-search__match {
+  background: rgba(88, 166, 255, 0.2);
+  color: var(--color-accent);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* Responsive — match parent in mobile */
+@media (max-width: 900px) {
+  .ticker-search {
+    flex: 1;
+    min-width: 120px;
+    width: auto;
+  }
+}

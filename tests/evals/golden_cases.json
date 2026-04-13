@@ -1,0 +1,72 @@
+[
+  {
+    "ticker": "AAPL",
+    "question": "What was Apple's total revenue for fiscal year 2024?",
+    "expected_answer": "Apple's total revenue for fiscal year 2024 was approximately $391 billion.",
+    "source": "Apple 10-K FY2024",
+    "category": "revenue"
+  },
+  {
+    "ticker": "AAPL",
+    "question": "What is Apple's gross margin trend?",
+    "expected_answer": "Apple's gross margin has been expanding, reaching approximately 46% in FY2024, driven by growth in higher-margin Services revenue.",
+    "source": "Apple 10-K FY2024",
+    "category": "margins"
+  },
+  {
+    "ticker": "MSFT",
+    "question": "How fast is Microsoft's cloud revenue growing?",
+    "expected_answer": "Microsoft's Intelligent Cloud segment revenue grew approximately 20% year-over-year, driven primarily by Azure and other cloud services growth of 29%.",
+    "source": "Microsoft 10-Q Q2 FY2025",
+    "category": "revenue"
+  },
+  {
+    "ticker": "MSFT",
+    "question": "What is Microsoft's capital expenditure outlook?",
+    "expected_answer": "Microsoft has significantly increased capital expenditure to support AI infrastructure, with quarterly capex exceeding $14 billion in FY2025.",
+    "source": "Microsoft 10-Q Q2 FY2025",
+    "category": "capex"
+  },
+  {
+    "ticker": "NVDA",
+    "question": "What drove NVIDIA's revenue growth in the most recent quarter?",
+    "expected_answer": "NVIDIA's Data Center segment was the primary growth driver, with revenue exceeding $30 billion in Q3 FY2025, driven by demand for H100 and Blackwell GPU architectures for AI training and inference workloads.",
+    "source": "NVIDIA 10-Q Q3 FY2025",
+    "category": "revenue"
+  },
+  {
+    "ticker": "NVDA",
+    "question": "What are the key risks facing NVIDIA?",
+    "expected_answer": "Key risks include US-China export controls limiting sales to Chinese customers, customer concentration among hyperscale cloud providers, potential supply chain constraints for advanced chips, and high valuation multiples.",
+    "source": "NVIDIA 10-K FY2024",
+    "category": "risks"
+  },
+  {
+    "ticker": "GOOGL",
+    "question": "What is Alphabet's operating margin?",
+    "expected_answer": "Alphabet's consolidated operating margin improved to approximately 32% in 2024, driven by efficiency initiatives and strong growth in Cloud profitability.",
+    "source": "Alphabet 10-K 2024",
+    "category": "margins"
+  },
+  {
+    "ticker": "AMZN",
+    "question": "How profitable is AWS?",
+    "expected_answer": "AWS generated operating income of approximately $10.4 billion on revenue of $28.8 billion in Q4 2024, representing an operating margin of approximately 36%.",
+    "source": "Amazon 10-K 2024",
+    "category": "margins"
+  },
+  {
+    "ticker": "META",
+    "question": "What is Meta's Reality Labs spending?",
+    "expected_answer": "Meta's Reality Labs segment reported operating losses of approximately $17.7 billion in 2024, reflecting significant ongoing investment in VR/AR and metaverse initiatives.",
+    "source": "Meta 10-K 2024",
+    "category": "capex"
+  },
+  {
+    "ticker": "TSLA",
+    "question": "What is Tesla's automotive gross margin trend?",
+    "expected_answer": "Tesla's automotive gross margin has been under pressure, declining to approximately 18-19% in recent quarters due to price reductions aimed at maintaining volume growth amid increasing competition.",
+    "source": "Tesla 10-Q Q3 2024",
+    "category": "margins"
+  }
+]
