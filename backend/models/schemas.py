@@ -78,12 +78,60 @@ class Source(BaseModel):
     date: Optional[str] = None
 
 
+class KeyStatistics(BaseModel):
+    """Top-line numbers for the statistics card."""
+    price: Optional[float] = None
+    market_cap: Optional[float] = None
+    market_cap_fmt: str = ""
+    pe_ratio: Optional[float] = None
+    pb_ratio: Optional[float] = None
+    ev_ebitda: Optional[float] = None
+    dividend_yield: Optional[float] = None
+    fifty_two_week_high: Optional[float] = None
+    fifty_two_week_low: Optional[float] = None
+    avg_volume: Optional[int] = None
+    beta: Optional[float] = None
+    sector: str = ""
+    industry: str = ""
+    revenue_ttm: Optional[float] = None
+    eps_ttm: Optional[float] = None
+
+
+class CatalystRisk(BaseModel):
+    """A catalyst or risk with structured metadata."""
+    description: str
+    category: str = ""
+    probability: str = ""  # high / medium / low
+    impact: str = ""       # high / medium / low
+
+
+class ValuationComparison(BaseModel):
+    """Single peer comparison row."""
+    ticker: str
+    company_name: str = ""
+    pe_ratio: Optional[float] = None
+    pb_ratio: Optional[float] = None
+    ev_ebitda: Optional[float] = None
+    market_cap_fmt: str = ""
+
+
 class MemoSection(BaseModel):
     """A single section of the structured research memo."""
     heading: str
     body: str
     confidence: Confidence = Confidence.MEDIUM
     sources: list[Source] = Field(default_factory=list)
+    citation_indices: list[int] = Field(default_factory=list)
+
+
+class PolymarketSignal(BaseModel):
+    """A prediction market signal from Polymarket."""
+    question: str
+    yes_price: float = Field(ge=0.0, le=1.0, description="Implied probability 0-1")
+    volume_usd: float = 0.0
+    end_date: str = ""
+    divergence: Optional[float] = None
+    divergence_flag: str = ""
 
 
 class ResearchMemo(BaseModel):
@@ -93,11 +141,17 @@ class ResearchMemo(BaseModel):
     generated_at: datetime = Field(default_factory=_utcnow)
     provider: str
     model: str = Field(default="", description="Model name used for generation")
+    investment_thesis: str = Field(default="", description="1-2 sentence investment thesis")
     summary: str = Field(description="2-3 sentence executive summary")
+    key_statistics: Optional[KeyStatistics] = None
     sections: list[MemoSection] = Field(default_factory=list)
-    catalysts: list[str] = Field(default_factory=list)
-    risks: list[str] = Field(default_factory=list)
+    valuation_peers: list[ValuationComparison] = Field(default_factory=list)
+    catalysts: list[CatalystRisk] = Field(default_factory=list)
+    risks: list[CatalystRisk] = Field(default_factory=list)
+    polymarket_signals: list[PolymarketSignal] = Field(default_factory=list)
+    sources: list[Source] = Field(default_factory=list, description="Global numbered source list")
     overall_confidence: Confidence = Confidence.MEDIUM
+    methodology_note: str = ""
 
 
 class ResearchResponse(BaseModel):
@@ -132,6 +186,10 @@ class PipelineState(BaseModel):
     ticker: str
     provider: str = "anthropic"
 
+    # Populated by MarketDataAgent
+    market_snapshot: Optional[dict] = None
+    peer_snapshots: list[dict] = Field(default_factory=list)
+
     # Populated by FundamentalAgent
     filing_text: str = ""
     fundamental_summary: str = ""
@@ -142,6 +200,9 @@ class PipelineState(BaseModel):
     news_summary: str = ""
     news_sources: list[Source] = Field(default_factory=list)
     catalysts: list[str] = Field(default_factory=list)
+
+    # Populated by MarketOddsAgent
+    polymarket_signals: list[dict] = Field(default_factory=list)
 
     # Populated by SynthesisAgent
     memo: Optional[ResearchMemo] = None

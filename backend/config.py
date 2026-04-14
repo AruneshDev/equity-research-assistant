@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     polygon_api_key: str = ""
     finnhub_api_key: str = ""
 
+    # --- Web search & market data ---
+    tavily_api_key: str = ""
+    fmp_api_key: str = ""
+
     # --- Default provider ---
     default_provider: Provider = Provider.ANTHROPIC
 

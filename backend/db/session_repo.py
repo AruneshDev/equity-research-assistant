@@ -80,6 +80,72 @@ class SessionRepository:
         )
         await self._db.commit()
 
+    async def list_sessions(self, limit: int = 20) -> list[dict]:
+        """Return the most recent sessions."""
+        cursor = await self._db.execute(
+            "SELECT id, ticker, memo_json, provider, created_at FROM sessions ORDER BY created_at DESC LIMIT ?",
+            (limit,),
+        )
+        rows = await cursor.fetchall()
+        return [
+            {
+                "id": row[0],
+                "ticker": row[1],
+                "memo_json": row[2],
+                "provider": row[3],
+                "created_at": row[4],
+            }
+            for row in rows
+        ]
+
+    # ------------------------------------------------------------------
+    # Feedback
+    # ------------------------------------------------------------------
+
+    async def clear_all_sessions(self) -> int:
+        """Delete all sessions, messages, and feedback. Returns count of deleted sessions."""
+        cursor = await self._db.execute("SELECT COUNT(*) FROM sessions")
+        row = await cursor.fetchone()
+        count = row[0] if row else 0
+        await self._db.execute("DELETE FROM feedback")
+        await self._db.execute("DELETE FROM messages")
+        await self._db.execute("DELETE FROM sessions")
+        await self._db.commit()
+        logger.info("Cleared all %d sessions", count)
+        return count
+
+    async def add_feedback(self, session_id: str, rating: str) -> None:
+        """Insert a feedback row for a session."""
+        now = datetime.now(UTC).isoformat()
+        await self._db.execute(
+            """
+            INSERT INTO feedback (session_id, rating, created_at)
+            VALUES (?, ?, ?)
+            """,
+            (session_id, rating, now),
+        )
+        await self._db.commit()
+        logger.info("Feedback recorded for session %s: %s", session_id, rating)
+
+    async def get_feedback(self, session_id: str) -> dict | None:
+        """Return the latest feedback for a session, or None."""
+        cursor = await self._db.execute(
+            "SELECT session_id, rating, created_at FROM feedback WHERE session_id = ? ORDER BY created_at DESC LIMIT 1",
+            (session_id,),
+        )
+        row = await cursor.fetchone()
+        if row is None:
+            return None
+        return {
+            "session_id": row[0],
+            "rating": row[1],
+            "created_at": row[2],
+        }
+
+    # ------------------------------------------------------------------
+    # Messages
+    # ------------------------------------------------------------------
+
     async def get_messages(self, session_id: str) -> list[ChatMessage]:
         """Return all messages for a session, ordered chronologically."""
         cursor = await self._db.execute(

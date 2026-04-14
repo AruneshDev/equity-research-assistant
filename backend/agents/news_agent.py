@@ -1,4 +1,4 @@
-"""NewsAgent — Polygon.io primary, Finnhub supplement, NewsAPI fallback, plus LLM catalyst extraction."""
+"""NewsAgent — Polygon.io primary, Finnhub supplement, NewsAPI fallback, web search, plus LLM catalyst extraction."""
 from __future__ import annotations
 
 import logging
@@ -10,6 +10,7 @@ from backend.agents.base import BaseAgent, EventCallback
 from backend.config import get_settings
 from backend.models.schemas import Source
 from backend.providers.base import LLMProvider
+from backend.tools import web_search
 
 logger = logging.getLogger(__name__)
 
@@ -113,25 +114,58 @@ class NewsAgent(BaseAgent):
             except Exception as exc:
                 logger.warning("Finnhub fetch failed for %s: %s", ticker, exc)
 
+        # --- NewsAPI (fallback when no Polygon/Finnhub results) ---
+        if not all_articles and settings.news_api_key:
+            try:
+                articles, sources = await self._fetch_newsapi(ticker, settings.news_api_key)
+                all_articles.extend(articles)
+                all_sources.extend(sources)
+            except Exception as exc:
+                logger.warning("NewsAPI fetch failed for %s: %s", ticker, exc)
+
+        # --- Web search (supplement with Tavily) ---
+        if settings.tavily_api_key:
+            try:
+                search_results = await web_search.search_multiple(
+                    queries=[
+                        f"{ticker} stock news latest",
+                        f"{ticker} analyst upgrade downgrade",
+                    ],
+                    api_key=settings.tavily_api_key,
+                    max_results_per_query=3,
+                )
+                seen_urls = {a.get("url", "") for a in all_articles}
+                for r in search_results:
+                    if r.url not in seen_urls:
+                        all_articles.append({
+                            "title": r.title,
+                            "description": r.snippet,
+                            "source_name": "Web Search",
+                            "published_utc": r.published_date or "",
+                            "url": r.url,
+                        })
+                        all_sources.append(Source(
+                            title=r.title,
+                            url=r.url,
+                            source_type="Web Search",
+                            date=r.published_date,
+                        ))
+                        seen_urls.add(r.url)
+            except Exception as exc:
+                logger.warning("Web search failed for %s: %s", ticker, exc)
+
         if all_articles:
             # Deduplicate by title (keep first occurrence)
-            seen: set[str] = set()
+            seen_titles: set[str] = set()
             deduped: list[dict] = []
-            deduped_sources: list[Source] = []
-            for art, src in zip(all_articles, all_sources + [None] * len(all_articles)):
+            for art in all_articles:
                 title = art.get("title", "")
-                if title not in seen:
-                    seen.add(title)
+                if title not in seen_titles:
+                    seen_titles.add(title)
                     deduped.append(art)
-                    if src is not None:
-                        deduped_sources.append(src)
             return deduped[:15], all_sources
 
-        # --- NewsAPI (fallback) ---
-        if settings.news_api_key:
-            return await self._fetch_newsapi(ticker, settings.news_api_key)
-
-        logger.warning("No news API keys configured — returning empty results")
+        logger.warning("No news sources returned results for %s", ticker)
         return [], []
 
     # ------------------------------------------------------------------

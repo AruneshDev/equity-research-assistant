@@ -1,0 +1,438 @@
+/* ===================================================================
+   MemoPanel — v2 center panel (no tab bar, direct memo layout)
+   =================================================================== */
+
+.memo-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  background: var(--bg);
+}
+
+.memo-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* ============================
+   Memo header
+   ============================ */
+
+.memo-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.ticker-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+.ticker {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xl, 28px);
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.company-name {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.exchange-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  opacity: 0.6;
+  margin-left: auto;
+}
+
+/* --- Meta chips --- */
+
+.meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.chip--green {
+  color: var(--green);
+  background: var(--green-bg);
+}
+
+.chip--amber {
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+
+.chip--red {
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+.chip--neutral {
+  color: var(--text-muted);
+  background: var(--surface-2);
+}
+
+/* ============================
+   Memo sections
+   ============================ */
+
+.memo-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.memo-section--muted {
+  opacity: 0.7;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.section-body {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.section-body--muted {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+/* ============================
+   Thesis
+   ============================ */
+
+.thesis-text {
+  font-size: var(--font-size-sm);
+  color: var(--text);
+  line-height: 1.7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.thesis-text p {
+  margin: 0;
+}
+
+/* ============================
+   SourceBadge
+   ============================ */
+
+.src-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin: 0 2px;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  cursor: default;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.src-sec {
+  color: var(--primary);
+  background: var(--primary-bg);
+}
+
+.src-news {
+  color: var(--green);
+  background: var(--green-bg);
+}
+
+.src-pm {
+  color: var(--teal);
+  background: var(--teal-bg);
+}
+
+.src-earn {
+  color: var(--purple);
+  background: var(--purple-bg);
+}
+
+/* --- Tooltip --- */
+
+.src-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  padding: var(--space-sm);
+  background: var(--surface-3);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.src-tooltip-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.src-tooltip-date {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.src-tooltip-snippet {
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.src-tooltip-link {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  margin-top: 2px;
+}
+
+.src-tooltip-link:hover {
+  text-decoration: underline;
+}
+
+/* ============================
+   Key Metrics
+   ============================ */
+
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-sm);
+}
+
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.metric-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.metric-value {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ============================
+   Divider
+   ============================ */
+
+hr.div {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+
+/* ============================
+   Two-column grid
+   ============================ */
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-lg);
+}
+
+/* --- Count badges --- */
+
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 9999px;
+}
+
+.count-badge--green {
+  color: var(--green);
+  background: var(--green-bg);
+}
+
+.count-badge--red {
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+/* ============================
+   Catalyst / Insight items
+   ============================ */
+
+.insight-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.insight-item {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.insight-text {
+  font-size: var(--font-size-sm);
+  color: var(--text);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.insight-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.insight-prob {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: capitalize;
+  flex-shrink: 0;
+}
+
+/* --- Confidence bar --- */
+
+.confidence-bar-track {
+  flex: 1;
+  height: 4px;
+  background: var(--surface-3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.confidence-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.bar--green {
+  background: var(--green);
+}
+
+.bar--amber {
+  background: var(--amber);
+}
+
+.bar--red {
+  background: var(--red);
+}
+
+/* ============================
+   Risk items
+   ============================ */
+
+.risk-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--red-bg);
+  border: 1px solid var(--red-bg);
+  border-radius: var(--radius-md);
+}
+
+.risk-triangle {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.risk-text {
+  font-size: var(--font-size-sm);
+  color: var(--text);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ============================
+   Empty message
+   ============================ */
+
+.empty-msg {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  font-style: italic;
+  margin: 0;
+}
+
+/* ============================
+   Responsive
+   ============================ */
+
+@media (max-width: 900px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .metrics-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

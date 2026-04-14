@@ -1,13 +1,16 @@
-"""FundamentalAgent — SEC EDGAR retrieval + LLM extraction."""
+"""FundamentalAgent — SEC EDGAR retrieval + web search + LLM extraction."""
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime
 
 import httpx
 
 from backend.agents.base import BaseAgent, EventCallback
+from backend.config import get_settings
 from backend.models.schemas import Source
 from backend.providers.base import LLMProvider
+from backend.tools import web_search
 
 logger = logging.getLogger(__name__)
 
@@ -16,15 +19,16 @@ SEC_FILING_URL = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK
 COMPANY_FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
 COMPANY_TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 
-EXTRACTION_SYSTEM = """You are a senior equity research analyst. Given the financial data below,
-extract a concise fundamental analysis covering:
-1. Revenue and revenue growth trends
-2. Profit margins (gross, operating, net)
+EXTRACTION_SYSTEM = """You are a senior equity research analyst. Given the financial data below
+(SEC filings and supplementary web research), extract a concise fundamental analysis covering:
+1. Revenue and revenue growth trends (YoY, QoQ)
+2. Profit margins (gross, operating, net) and trends
 3. Key balance sheet items (cash, debt, equity)
 4. Cash flow highlights
-5. Notable management commentary or guidance
+5. Recent earnings results and management guidance
+6. Analyst consensus estimates if available
 
-Be specific with numbers. Cite the filing period. Keep it under 500 words."""
+Be specific with numbers. Cite the filing period and data source. Keep it under 600 words."""
 
 
 class FundamentalAgent(BaseAgent):
@@ -42,15 +46,47 @@ class FundamentalAgent(BaseAgent):
             state["filing_text"] = filing_text
             state["fundamental_sources"] = [s.model_dump() for s in sources]
 
-            if not filing_text:
-                await self.emit_done("No SEC filings found — skipping extraction")
+            # Supplement with web search for recent earnings & estimates
+            settings = get_settings()
+            web_context = ""
+            if settings.tavily_api_key:
+                await self.emit_running("Searching web for earnings & analyst estimates")
+                company_name = state.get("market_snapshot", {}).get("company_name", ticker) if state.get("market_snapshot") else ticker
+                year = datetime.now(UTC).year
+                search_results = await web_search.search_multiple(
+                    queries=[
+                        f"{company_name} {ticker} latest earnings results {year}",
+                        f"{company_name} {ticker} analyst estimates consensus",
+                    ],
+                    api_key=settings.tavily_api_key,
+                    max_results_per_query=3,
+                )
+                for r in search_results:
+                    sources.append(Source(
+                        title=r.title,
+                        url=r.url,
+                        source_type="Web Search",
+                        date=r.published_date,
+                    ))
+                    web_context += f"\n\n--- Web: {r.title} ---\n{r.snippet}"
+
+                state["fundamental_sources"] = [s.model_dump() for s in sources]
+
+            if not filing_text and not web_context:
+                await self.emit_done("No SEC filings or web data found — skipping extraction")
                 state["fundamental_summary"] = f"No recent SEC filings found for {ticker}."
                 return state
 
             await self.emit_running("Extracting fundamental data via LLM")
+            user_prompt = f"Ticker: {ticker}\n\n"
+            if filing_text:
+                user_prompt += f"=== SEC FILING DATA ===\n{filing_text[:12000]}\n\n"
+            if web_context:
+                user_prompt += f"=== SUPPLEMENTARY WEB RESEARCH ===\n{web_context[:6000]}\n"
+
             summary = await self._provider.complete(
                 system=EXTRACTION_SYSTEM,
-                user=f"Ticker: {ticker}\n\nFiling data:\n{filing_text[:12000]}",
+                user=user_prompt,
             )
             state["fundamental_summary"] = summary
             await self.emit_done(f"Fundamental analysis complete for {ticker}")

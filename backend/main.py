@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config import get_settings
 from backend.db.database import init_db
-from backend.routers import health, research, chat
+from backend.routers import health, research, chat, history, eval_router, feedback
 
 logging.basicConfig(
     level=logging.INFO,
@@ -46,3 +46,6 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(research.router)
 app.include_router(chat.router)
+app.include_router(history.router)
+app.include_router(eval_router.router)
+app.include_router(feedback.router)

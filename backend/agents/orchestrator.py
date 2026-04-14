@@ -1,4 +1,4 @@
-"""Orchestrator — linear pipeline: FundamentalAgent → NewsAgent → SynthesisAgent."""
+"""Orchestrator — linear pipeline: MarketDataAgent → FundamentalAgent → NewsAgent → MarketOddsAgent → SynthesisAgent."""
 from __future__ import annotations
 
 import logging
@@ -7,6 +7,8 @@ from typing import AsyncIterator
 
 from backend.agents.base import EventCallback
 from backend.agents.fundamental_agent import FundamentalAgent
+from backend.agents.market_data_agent import MarketDataAgent
+from backend.agents.market_odds_agent import MarketOddsAgent
 from backend.agents.news_agent import NewsAgent
 from backend.agents.synthesis_agent import SynthesisAgent
 from backend.models.schemas import AgentEvent, ResearchMemo
@@ -33,8 +35,10 @@ class Orchestrator:
         state: dict = {"ticker": ticker.upper(), "provider": provider_name}
 
         agents = [
+            MarketDataAgent(self._provider, self._on_event),
             FundamentalAgent(self._provider, self._on_event),
             NewsAgent(self._provider, self._on_event),
+            MarketOddsAgent(self._provider, self._on_event),
             SynthesisAgent(self._provider, self._on_event),
         ]
 
@@ -62,8 +66,10 @@ class Orchestrator:
         state: dict = {"ticker": ticker.upper(), "provider": provider_name}
 
         agents = [
+            MarketDataAgent(self._provider, collect_event),
             FundamentalAgent(self._provider, collect_event),
             NewsAgent(self._provider, collect_event),
+            MarketOddsAgent(self._provider, collect_event),
             SynthesisAgent(self._provider, collect_event),
         ]
 

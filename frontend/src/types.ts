@@ -26,11 +26,55 @@ export interface Source {
   date?: string;
 }
 
+export interface KeyStatistics {
+  price: number | null;
+  market_cap: number | null;
+  market_cap_fmt: string;
+  pe_ratio: number | null;
+  pb_ratio: number | null;
+  ev_ebitda: number | null;
+  dividend_yield: number | null;
+  fifty_two_week_high: number | null;
+  fifty_two_week_low: number | null;
+  avg_volume: number | null;
+  beta: number | null;
+  sector: string;
+  industry: string;
+  revenue_ttm: number | null;
+  eps_ttm: number | null;
+}
+
+export interface CatalystRisk {
+  description: string;
+  category: string;
+  probability: string;
+  impact: string;
+}
+
+export interface ValuationComparison {
+  ticker: string;
+  company_name: string;
+  pe_ratio: number | null;
+  pb_ratio: number | null;
+  ev_ebitda: number | null;
+  market_cap_fmt: string;
+}
+
 export interface MemoSection {
   heading: string;
   body: string;
   confidence: Confidence;
   sources: Source[];
+  citation_indices: number[];
+}
+
+export interface PolymarketSignal {
+  question: string;
+  yes_price: number;
+  volume_usd: number;
+  end_date: string;
+  divergence: number | null;
+  divergence_flag: string;
 }
 
 export interface ResearchMemo {
@@ -39,11 +83,32 @@ export interface ResearchMemo {
   generated_at: string;
   provider: string;
   model: string;
+  investment_thesis: string;
   summary: string;
+  key_statistics: KeyStatistics | null;
   sections: MemoSection[];
-  catalysts: string[];
-  risks: string[];
+  valuation_peers: ValuationComparison[];
+  catalysts: CatalystRisk[];
+  risks: CatalystRisk[];
+  polymarket_signals: PolymarketSignal[];
+  sources: Source[];
   overall_confidence: Confidence;
+  methodology_note: string;
+}
+
+export interface MemoHistoryItem {
+  session_id: string;
+  ticker: string;
+  company_name: string;
+  overall_confidence: Confidence;
+  created_at: string;
+}
+
+export interface EvalScores {
+  citation_faithfulness: number | null;
+  precision_at_k: number | null;
+  latency: number | null;
+  overall_confidence: number | null;
 }
 
 export interface ResearchRequest {

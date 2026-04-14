@@ -72,7 +72,13 @@ export function ChatPanel({ memo, provider }: Props) {
           <div className="chat-panel__bubble chat-panel__bubble--assistant">
             <div className="chat-panel__role">Assistant</div>
             <div className="chat-panel__content">
-              {streamingReply}
+              {streamingReply.includes('*Searching the web...*') && (
+                <div className="chat-panel__searching">
+                  <span className="chat-panel__searching-icon">&#x1F50D;</span>
+                  Searching the web...
+                </div>
+              )}
+              {renderMarkdown(streamingReply)}
               <span className="chat-panel__cursor" />
             </div>
           </div>
@@ -105,13 +111,48 @@ export function ChatPanel({ memo, provider }: Props) {
   );
 }
 
+/**
+ * Simple markdown renderer for bold, italic, links, and lists.
+ */
+function renderMarkdown(text: string) {
+  // Split into lines for list handling
+  return text.split('\n').map((line, i) => {
+    // Bold
+    let rendered = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    // Italic (single *)
+    rendered = rendered.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    // Links
+    rendered = rendered.replace(
+      /\[([^\]]+)\]\(([^)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+    );
+
+    // List items
+    if (line.trim().startsWith('- ') || line.trim().startsWith('* ')) {
+      const content = line.trim().slice(2);
+      return (
+        <div key={i} className="chat-panel__list-item" dangerouslySetInnerHTML={{ __html: content }} />
+      );
+    }
+
+    return (
+      <span key={i}>
+        <span dangerouslySetInnerHTML={{ __html: rendered }} />
+        {i < text.split('\n').length - 1 && <br />}
+      </span>
+    );
+  });
+}
+
 function MessageBubble({ message }: { message: ChatMessage }) {
   return (
     <div className={`chat-panel__bubble chat-panel__bubble--${message.role}`}>
       <div className="chat-panel__role">
         {message.role === 'user' ? 'You' : 'Assistant'}
       </div>
-      <div className="chat-panel__content">{message.content}</div>
+      <div className="chat-panel__content">
+        {message.role === 'assistant' ? renderMarkdown(message.content) : message.content}
+      </div>
     </div>
   );
 }
